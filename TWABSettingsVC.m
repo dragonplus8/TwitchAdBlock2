@@ -8,6 +8,9 @@
 
 // Tweak.x: re-applies declutter switches to what is on screen now.
 extern void twab_applySettingsLive(void);
+// Overlay.x — immediately hides any matching player views already on screen.
+extern void twab_hideCurrentOverlayEngagementViews(void);
+extern BOOL twab_hideOverlayEngagementButtonsEnabled(void);
 
 // ─── "Applies the next time you open a stream" notes ───────────────────────
 // Settings that can't take effect on a stream that's already open show an
@@ -260,7 +263,7 @@ static const TWABLaunchOpt kLaunchOpts[] = {
             // + "Add proxy" row) + status + whitelist
             return self.customProxyEnabled ? (3 + (NSInteger)self.proxies.count + 2) : 4;
         case 2: return [self chatRowCount];
-        case 3: return 7;  // launch, watch-limit, stream rewind, quality, cellular quality, fix age gate, Past Broadcasts (sub-screen)
+        case 3: return 8;  // launch, watch-limit, stream rewind, quality, cellular quality, fix age gate, Past Broadcasts (sub-screen)
         case 4:
         case 5:
         case 6:
@@ -321,7 +324,7 @@ static const TWABLaunchOpt kLaunchOpts[] = {
                      @{@"s": @2, @"rows": @[@4, @2], @"title": LOC(@"settings.section.messages", @"Messages")},
                      @{@"s": @2, @"rows": @[@0], @"title": LOC(@"settings.section.points", @"Channel Points")}];
         case TWABPagePlayback:
-            return @[@{@"s": @3, @"rows": @[@3, @4, @2, @1], @"title": none}];
+            return @[@{@"s": @3, @"rows": @[@3, @4, @2, @1, @7], @"title": none}];
         case TWABPageGeneral:
             return @[@{@"s": @3, @"rows": @[@0, @5], @"title": none}];
         case TWABPageDeclutter:
@@ -597,6 +600,15 @@ static NSString *twab_categoryDesc(NSInteger row) {
                                              on:[tweakDefaults boolForKey:TWABKeyStreamRewind]
                                          action:@selector(streamRewindSwitchChanged:)
                                      identifier:@"StreamRewindSwitch"];
+            if (indexPath.row == 7)
+                return [self switchCellWithTitle:LOC(@"settings.hideoverlaybuttons.title",
+                                                     @"Hide Player Engagement Buttons")
+                                        subtitle:LOC(@"settings.hideoverlaybuttons.desc",
+                                                     @"Hide the chat buttons left over the video when player controls fade.")
+                                             on:twab_hideOverlayEngagementButtonsEnabled()
+                                         action:@selector(hideOverlayEngagementButtonsSwitchChanged:)
+                                     identifier:@"HideOverlayEngagementButtonsSwitch"];
+                                     
             return [self switchCellWithTitle:LOC(@"settings.watchlimit.title",
                                                  @"Keep Live Feed Playing")
                                     subtitle:LOC(@"settings.watchlimit.desc",
@@ -1886,6 +1898,11 @@ static BOOL twab_hasDeferredMenus(void) {
     [tweakDefaults setBool:sw.on forKey:TWABKeyHideStories];
 }
 
+- (void)hideOverlayEngagementButtonsSwitchChanged:(UISwitch *)sw {
+    [tweakDefaults setBool:sw.on forKey:TWABKeyHideOverlayEngagementButtons];
+    if (sw.on) twab_hideCurrentOverlayEngagementViews();
+}
+
 - (void)disableWatchLimitSwitchChanged:(UISwitch *)sw {
     [tweakDefaults setBool:sw.on forKey:TWABKeyDisableWatchLimit];
 }
@@ -2038,7 +2055,7 @@ static NSArray<NSString *> *twab_exportKeys(void) {
               TWABKeyBlockTracking,
               TWABKeyStreamRewind,
               TWABKeyDefaultQuality, TWABKeyDefaultQualityCellular, TWABKeyFixAgeGate,
-              TWABKeySubOnlyVODs, TWABKeyUnmuteVODs, TWABKeyRecoverVODs ];
+              TWABKeySubOnlyVODs, TWABKeyUnmuteVODs, TWABKeyRecoverVODs, TWABKeyHideOverlayEngagementButtons ];
 }
 
 - (void)openKofi {
