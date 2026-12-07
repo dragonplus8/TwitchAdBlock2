@@ -263,7 +263,7 @@ static const TWABLaunchOpt kLaunchOpts[] = {
             // + "Add proxy" row) + status + whitelist
             return self.customProxyEnabled ? (3 + (NSInteger)self.proxies.count + 2) : 4;
         case 2: return [self chatRowCount];
-        case 3: return 8;  // launch, watch-limit, stream rewind, quality, cellular quality, fix age gate, Past Broadcasts (sub-screen)
+        case 3: return 7;  // launch, watch-limit, stream rewind, quality, cellular quality, fix age gate, Past Broadcasts (sub-screen)
         case 4:
         case 5:
         case 6:
@@ -324,7 +324,7 @@ static const TWABLaunchOpt kLaunchOpts[] = {
                      @{@"s": @2, @"rows": @[@4, @2], @"title": LOC(@"settings.section.messages", @"Messages")},
                      @{@"s": @2, @"rows": @[@0], @"title": LOC(@"settings.section.points", @"Channel Points")}];
         case TWABPagePlayback:
-            return @[@{@"s": @3, @"rows": @[@3, @4, @2, @1, @7], @"title": none}];
+            return @[@{@"s": @3, @"rows": @[@3, @4, @2, @1,], @"title": none}];
         case TWABPageGeneral:
             return @[@{@"s": @3, @"rows": @[@0, @5], @"title": none}];
         case TWABPageDeclutter:
@@ -600,15 +600,6 @@ static NSString *twab_categoryDesc(NSInteger row) {
                                              on:[tweakDefaults boolForKey:TWABKeyStreamRewind]
                                          action:@selector(streamRewindSwitchChanged:)
                                      identifier:@"StreamRewindSwitch"];
-            if (indexPath.row == 7)
-                return [self switchCellWithTitle:LOC(@"settings.hideoverlaybuttons.title",
-                                                     @"Hide Player Engagement Buttons")
-                                        subtitle:LOC(@"settings.hideoverlaybuttons.desc",
-                                                     @"Hide the chat buttons left over the video when player controls fade.")
-                                             on:twab_hideOverlayEngagementButtonsEnabled()
-                                         action:@selector(hideOverlayEngagementButtonsSwitchChanged:)
-                                     identifier:@"HideOverlayEngagementButtonsSwitch"];
-                                     
             return [self switchCellWithTitle:LOC(@"settings.watchlimit.title",
                                                  @"Keep Live Feed Playing")
                                     subtitle:LOC(@"settings.watchlimit.desc",
@@ -1697,7 +1688,7 @@ static BOOL twab_hasDeferredMenus(void) {
 // while it's on.
 - (NSArray<NSString *> *)declutterRowsForSection:(NSInteger)section {
     switch (section) {
-        case 4: return @[@"channelbar", @"subscribe", @"extensions", @"leaderboard", @"clip"];
+        case 4: return @[@"channelbar", @"subscribe", @"extensions", @"leaderboard", @"clip", @"overlaybuttons"];
         case 5: return @[@"bits", @"sharedchat", @"picker", @"communitylink"];
         case 9: {
             NSMutableArray *rows = [@[@"community"] mutableCopy];
@@ -1750,6 +1741,12 @@ static BOOL twab_hasDeferredMenus(void) {
         return [self switchCellWithTitle:LOC(@"settings.hiderecapsbar.title", @"Hide “From Channels You Follow”") subtitle:LOC(@"settings.hiderecapsbar.desc", @"Remove the bar of clips and recaps from channels you follow above the live channels on the Live page.") on:[tweakDefaults boolForKey:TWABKeyHideRecapsBar] action:@selector(hideRecapsBarSwitchChanged:) identifier:@"HideRecapsBarSwitch"];
     if ([name isEqualToString:@"createtab"])
         return [self switchCellWithTitle:LOC(@"settings.hidecreatetab.title", @"Hide “+” (Create) Button") subtitle:LOC(@"settings.hidecreatetab.desc", @"Remove the Create button from the middle of the bottom tab bar.") on:[tweakDefaults boolForKey:TWABKeyHideCreateTab] action:@selector(hideCreateTabSwitchChanged:) identifier:@"HideCreateTabSwitch"];
+    if ([name isEqualToString:@"overlaybuttons"])
+    return [self switchCellWithTitle:LOC(@"settings.hideoverlaybuttons.title", @"Hide Player Engagement Buttons")
+                            subtitle:LOC(@"settings.hideoverlaybuttons.desc", @"Hide the chat buttons left over the video when player controls fade.")
+                                  on:twab_hideOverlayEngagementButtonsEnabled()
+                              action:@selector(hideOverlayEngagementButtonsSwitchChanged:)
+                          identifier:@"HideOverlayEngagementButtonsSwitch"];
     return [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
 }
 
